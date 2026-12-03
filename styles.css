@@ -505,15 +505,25 @@ img[src*=".png"] {
 
 /* set anchor so icons don't move when zoom */
 
-.awesome-marker-icon-blue {
-    margin-top: -21px; !important;
+.awesome-marker-icon-blue .awesome-marker .leaflet-zoom-animated .leaflet-interactive {
+  position: absolute !important;
 }
 
-/* outline for icons*/
-.awesome-marker-icon-blue .fa {
+.leaflet-shadow-pane {
+  display: none !important;
+}
+
+.leaflet-pane.leaflet-map-pane .leaflet-pane .awesome-marker-icon-blue .fa {
+  position: absolute !important;
+  bottom: 0;
+  left: 10px !important;
   -webkit-text-stroke-width: 0.75px; /* Outline thickness */
   -webkit-text-stroke-color: #fcffa4;
 }
+
+
+
+
 
 /* have legend icons aligned with text (undo -21 top margin)*/
 #field-tabset #tabset-1-1 .leaflet-control-container .leaflet-top.leaflet-right .info.legend.leaflet-control.leaflegend-group-yeartrib .awesome-marker-icon-blue {
