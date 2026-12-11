@@ -102,8 +102,8 @@ myColours2 = ["#325D88","#325D88", "#1F78B4", "#1F78B4"]
 // EPT
 viewof EPT = {
   const form = Inputs.range(
-  [0, 60], 
-  {value: 30, step: 60/100, label: "Measured Ephemeroptera, Plecoptera, and Trichoptera density (g/m²):"}
+  [0, 10], 
+  {value: 5, step: 10/100, label: "Measured Ephemeroptera, Plecoptera, and Trichoptera density (g/m²):"}
 );
   form.range.style.cssText += "accent-color: #1f78b4; width: 110%";
   form.number.style.cssText += "color: #031D5E; background-color: #E4F3F7; border: 1px solid #031D5E; border-radius: 3px; text-align: right; padding: none";
@@ -147,11 +147,11 @@ viewof peri = {
 
 // prediction functions
 function invertbiomass(peri) { //returns predicted invert based on 
-  return negativetozero(1.133+5.50*peri) //numbers here are intercept and slope
+  return negativetozero(1.133+5.50*peri).toFixed(1) //numbers here are intercept and slope
 }
 
 function peribiomass(EPT) {
-  return negativetozero(0.01 + 0.08*EPT) 
+  return negativetozero(0.01 + 0.08*EPT).toFixed(1)
 }
 
 // example adding predicitons for parr 
@@ -161,19 +161,19 @@ function peribiomass(EPT) {
 
 // error bar functions
 function inverthigh(peri) {
-  return negativetozero(1.133+0.19+(5.50+1.89)*peri)
+  return negativetozero(1.133+0.19+(5.50+1.89)*peri).toFixed(1)
 }
 
 function invertlow(peri) {
-  return negativetozero(1.133-0.19+(5.50-1.89)*peri)
+  return negativetozero(1.133-0.19+(5.50-1.89)*peri).toFixed(1)
 }
 
 function perihigh(EPT) {
-  return negativetozero((0.01+0.02)  + (0.08+0.02)*EPT) 
+  return negativetozero((0.01+0.02)  + (0.08+0.02)*EPT).toFixed(1)
 }
 
 function perilow(EPT) {
-  return negativetozero((0.01-0.02) + (0.08-0.02)*EPT) 
+  return negativetozero((0.01-0.02) + (0.08-0.02)*EPT).toFixed(1)
 }
 
 
@@ -205,7 +205,6 @@ function myFunction(peri,
 // create the table
 predictions_ps = myFunction(peri, 
                             EPT,
-                            //** parr,
                             ) 
 
 
@@ -282,7 +281,7 @@ Plot.plot({
 
 | <u><b>Sliders: </b></u>
 
-| Periphyton density (μg cm⁻²): The density of algae, microbes, bacteria, and detritus attached to substrate. 
+| Periphyton density (μg cm⁻²): The estimated density of algae, microbes, bacteria, and detritus attached to substrate. Approximated from measured chlorophyl a.
 
 | Ephemeroptera, Plecoptera, and Trichoptera density (g m⁻²): The density of  invertebrates on the families Ephemeroptera, Plecoptera, and Trichoptera. 
 
@@ -859,10 +858,10 @@ function gravelFunction(DIS_AV_CMS, swidth, sgr_dk_rav, fish) {
                         Fm(fish, DIS_AV_CMS, swidth, sgr_dk_rav)*1000, 
                         Nredds(fish, DIS_AV_CMS, swidth, sgr_dk_rav),
                         Neggs(fish, DIS_AV_CMS, swidth, sgr_dk_rav)/1000],
-  'response_predict_label': [gravelsize(DIS_AV_CMS, swidth, sgr_dk_rav),
+  'response_predict_label': [gravelsize(DIS_AV_CMS, swidth, sgr_dk_rav).toFixed(0),
                         Fm(fish, DIS_AV_CMS, swidth, sgr_dk_rav),
-                        Nredds(fish, DIS_AV_CMS, swidth, sgr_dk_rav),
-                        Neggs(fish, DIS_AV_CMS, swidth, sgr_dk_rav)
+                        Nredds(fish, DIS_AV_CMS, swidth, sgr_dk_rav).toFixed(0),
+                        Neggs(fish, DIS_AV_CMS, swidth, sgr_dk_rav).toFixed(0)
                       ]
   })
 }
