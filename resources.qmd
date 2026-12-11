@@ -1,6 +1,13 @@
 ---
 title: "Resources"
 theme: sandstone
+listing:
+  id: listing-gallery
+  template: gallery.ejs
+  contents: gallery.yaml
+  sort-ui: false
+  filter-ui: false
+  categories: false
 format:
   html:
     css: styles.css
@@ -15,4 +22,7 @@ Give descriptions of affiliated manuscripts.
 List of other useful resources...
 
 
-Add photos of team mates
+
+::: {#listing-gallery}
+
+:::

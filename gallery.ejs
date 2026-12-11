@@ -1,0 +1,62 @@
+```{=html}
+<style type="text/css">
+
+.grid-gallery {
+  columns: 4 300px;
+  column-gap: 0.5rem;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.grid-item {
+  posiition: relative;
+  width: 150px;
+  margin: 0 0.5rem 0.5rem 0;
+  display: inline-block;
+  width: 100%;
+  border-radius: 5px;
+}
+
+.image-grid {
+  position: relative !important;
+}
+
+img.grid-item {
+  width: 100%;
+  transition: all .25s ease-in-out;
+}
+
+img.grid-item:hover {
+  transform: scale(1.025);
+  opacity: 0.3;
+}
+
+.hover-text {
+  position: absolute !important;
+  text-align: center;
+  top: 50%;
+  width: 90%;
+  color: #111;
+  opacity: 0;
+  transition: opacity .25s ease-in-out;
+  pointer-events: none; 
+}
+
+.image-grid:hover .hover-text {
+  opacity: 1;
+}
+
+</style>
+```
+
+::: {.grid-gallery}
+<% for (const item of items) { %>
+::: {.image-grid}
+![](<%= item.path %>){.grid-item .lightbox loading="lazy" group="quarto-grid-gallery"}
+
+::: {.hover-text}
+<%= item.title %>
+:::
+:::
+<% } %>
+:::

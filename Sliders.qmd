@@ -79,7 +79,7 @@ function negativetozero(equation) {
 
 // colour scheme for bars
 myColours = ["#325D88", "#1F78B4"]
-
+myColours2 = ["#325D88","#325D88", "#1F78B4", "#1F78B4"]
 
  
 
@@ -97,20 +97,6 @@ myColours = ["#325D88", "#1F78B4"]
 
 // sliders for predictor variables
 
-// Periphyton biomass 
-viewof peri = {
-  const form = Inputs.range(
-  [0, 0.5], // minimum and maximum values 
-  {value: 0.25, //starting value
-  step: (0.5)/100, //amount step by
-  label: "Measured periphyton density (μg/cm²):"} //label above slider
-); //below is formatting so do not alter
-  form.range.style.cssText += "accent-color: #1f78b4; width: 110%"; 
-  form.number.style.cssText += "color: #031D5E; background-color: #E4F3F7; border: 1px solid #031D5E; border-radius: 3px; text-align: right; padding: none";
-  
-  return form;
-}
-
 
 
 // EPT
@@ -126,6 +112,19 @@ viewof EPT = {
 }   
 
 
+// Periphyton biomass 
+viewof peri = {
+  const form = Inputs.range(
+  [0, 0.5], // minimum and maximum values 
+  {value: 0.25, //starting value
+  step: (0.5)/100, //amount step by
+  label: "Measured periphyton density (μg/cm²):"} //label above slider
+); //below is formatting so do not alter
+  form.range.style.cssText += "accent-color: #1f78b4; width: 110%"; 
+  form.number.style.cssText += "color: #031D5E; background-color: #E4F3F7; border: 1px solid #031D5E; border-radius: 3px; text-align: right; padding: none";
+  
+  return form;
+}
 // add other varaibles here (put in own values and remove "//**")
 // this example for parr
 
@@ -177,43 +176,28 @@ function perilow(EPT) {
   return negativetozero((0.01-0.02) + (0.08-0.02)*EPT) 
 }
 
-// example adding error bars for parr 
-//** function parrhigh(variable1) {
-//**   return negativetozero((0.22+0.003) + (0.74+0.2)*variable1) 
-//** }
-
-//** function parrlow(variable1) {
-//**   return negativetozero((0.22-0.003) + (0.74-0.2)*variable1) 
-//** }
 
 
 // function that takes input from sliders and creates prediction of each response variable based on functions above
 function myFunction(peri,
-                    //** parr,
                     EPT) { 
   return aq.table({
   'peri': [peri,
-           //** peri,
            peri], // repeat for each input (so if adding parr you would add the third rep of each peri and EPT
   'EPT': [EPT,
-          //** EPT,
           EPT],
   //** 'variable1': [variable1, variable1, variable1],
   'response_type': ["Predicted periphyton density (μg/cm²)", 
                     "Predicted invertebrate density (g/m²)"
-                    //** "Predicted parr density (g m⁻²)"
                     ],
-  'response_predict': [invertbiomass(peri), // order same as response type
-                      peribiomass(EPT),
-                      //** parrbiomass(variable1)
+  'response_predict': [peribiomass(EPT),
+                      invertbiomass(peri) // order same as response type
                       ],
-  'response_errorhigh': [inverthigh(peri), // order same as response type
-                        perihigh(EPT),
-                      //** parrhigh(variable1)
+  'response_errorhigh': [perihigh(EPT),
+                          inverthigh(peri), // order same as response type
                         ],
-  'response_errorlow': [invertlow(peri), // order same as response type
-                        perilow(EPT),
-                      //** parrlow(variable1)
+  'response_errorlow': [perilow(EPT),
+                        invertlow(peri), // order same as response type
                         ]
   })
 }
@@ -868,8 +852,8 @@ function gravelFunction(DIS_AV_CMS, swidth, sgr_dk_rav, fish) {
   'fish': [fish, fish, fish, fish],
   'response_type': ["Predicted gravel size (D50; mm)", 
                     "Fractional coverage of movable particles for a given fish size",
-                    "Number of redds per unit area a reach\ncan accommodate for salmon of given length",
-                    "Number of eggs per unit area a reach\ncan accommodate for salmon of given length"], //not sure what this variable will be yet 
+                    "Number of redds a reach\ncan accommodate for salmon of given length",
+                    "Number of eggs a reach\ncan accommodate for salmon of given length"], //not sure what this variable will be yet 
                       
   'response_predict': [gravelsize(DIS_AV_CMS, swidth, sgr_dk_rav),
                         Fm(fish, DIS_AV_CMS, swidth, sgr_dk_rav)*1000, 
@@ -902,14 +886,14 @@ image_Fm = aq.table({ //split gravel and salmon so I could specify the image siz
 })
 
 image_salmon = aq.table({ 
-  'response_type': ["Number of redds per unit area a reach\ncan accommodate for salmon of given length"
+  'response_type': ["Number of redds a reach\ncan accommodate for salmon of given length"
                     ],
   'image_path': [imageURL_salmon
                   ] 
 })
 
 image_eggs = aq.table({ 
-  'response_type': ["Number of eggs per unit area a reach\ncan accommodate for salmon of given length"
+  'response_type': ["Number of eggs a reach\ncan accommodate for salmon of given length"
                     ],
   'image_path': [imageURL_eggs
                   ] 
@@ -922,10 +906,10 @@ Plot.plot({
   marginLeft: 0,
   marginRight: 0,
   marginBottom: (350/width)*300,
-  color: {range: myColours,
+  color: {range: myColours2,
     legend: false},
   y: {domain: [0, 1000], label: null},
-  x: {label: null, domain: ["Predicted gravel size (D50; mm)", "Fractional coverage of movable particles for a given fish size", "Number of redds per unit area a reach\ncan accommodate for salmon of given length", "Number of eggs per unit area a reach\ncan accommodate for salmon of given length"]},
+  x: {label: null, domain: ["Predicted gravel size (D50; mm)", "Fractional coverage of movable particles for a given fish size", "Number of redds a reach\ncan accommodate for salmon of given length", "Number of eggs a reach\ncan accommodate for salmon of given length"]},
   marks:[
     Plot.axisX({fontSize: Math.max(16, width / 80), marginBottom: 40, lineWidth: Math.max(5, (width / 4) / 18)}),
     Plot.barY(predictions_gravel,
@@ -946,7 +930,7 @@ Plot.plot({
   marginBottom: 20,
   colour: {legend: false},
   y: {domain: [0,0], axis: null},
-  x: {label: "Response type", axis: null, fontSize: 22, domain: ["Predicted gravel size (D50; mm)", "Fractional coverage of movable particles for a given fish size", "Number of redds per unit area a reach\ncan accommodate for salmon of given length", "Number of eggs per unit area a reach\ncan accommodate for salmon of given length"]},
+  x: {label: "Response type", axis: null, fontSize: 22, domain: ["Predicted gravel size (D50; mm)", "Fractional coverage of movable particles for a given fish size", "Number of redds a reach\ncan accommodate for salmon of given length", "Number of eggs a reach\ncan accommodate for salmon of given length"]},
   marks:[
     Plot.image(image_gravel, 
       {x: "response_type",
@@ -1020,11 +1004,11 @@ Plot.plot({
 | 
 | Fm = (1+e<sup>-1.702*z</sup>)<sup>-1</sup>
 | 
-| Number of redd per unit area that reach can accommodate for salmon of given length predicted to occur based on the following calculations (citation). Assuming a reach of 400m<sup>2</sup>
+| Number of redd that reach can accommodate for salmon of given length predicted to occur based on the following calculations (citation). Assuming a reach of 400m<sup>2</sup>
 |
 | Nredds = (Fm * reach_area) / Aredd
 | 
-| Number of eggs per unit area that reach can accommodate for salmon of given length predicted to occur based on the following calculations (citation). Assuming a reach of 400m<sup>2</sup>
+| Number of eggs that reach can accommodate for salmon of given length predicted to occur based on the following calculations (citation). Assuming a reach of 400m<sup>2</sup>
 |
 | Neggs = (Fm * reach_area) * E / Aredd
 |
