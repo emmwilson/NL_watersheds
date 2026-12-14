@@ -147,11 +147,11 @@ viewof peri = {
 
 // prediction functions
 function invertbiomass(peri) { //returns predicted invert based on 
-  return negativetozero(1.133+5.50*peri).toFixed(1) //numbers here are intercept and slope
+  return negativetozero(1.133+5.50*peri).toFixed(2) //numbers here are intercept and slope
 }
 
 function peribiomass(EPT) {
-  return negativetozero(0.01 + 0.08*EPT).toFixed(1)
+  return negativetozero(0.01 + 0.08*EPT).toFixed(2)
 }
 
 // example adding predicitons for parr 
@@ -161,19 +161,19 @@ function peribiomass(EPT) {
 
 // error bar functions
 function inverthigh(peri) {
-  return negativetozero(1.133+0.19+(5.50+1.89)*peri).toFixed(1)
+  return negativetozero(1.133+0.19+(5.50+1.89)*peri).toFixed(2)
 }
 
 function invertlow(peri) {
-  return negativetozero(1.133-0.19+(5.50-1.89)*peri).toFixed(1)
+  return negativetozero(1.133-0.19+(5.50-1.89)*peri).toFixed(2)
 }
 
 function perihigh(EPT) {
-  return negativetozero((0.01+0.02)  + (0.08+0.02)*EPT).toFixed(1)
+  return negativetozero((0.01+0.02)  + (0.08+0.02)*EPT).toFixed(2)
 }
 
 function perilow(EPT) {
-  return negativetozero((0.01-0.02) + (0.08-0.02)*EPT).toFixed(1)
+  return negativetozero((0.01-0.02) + (0.08-0.02)*EPT).toFixed(2)
 }
 
 
@@ -463,56 +463,56 @@ viewof invert_bio = {  //name slider
 
 // parr length model(s)
 function parrlenin(invert_bio) {
-  return negativetozero(85.0179+(0.7332)*invert_bio); 
+  return negativetozero(85.0179+(0.7332)*invert_bio).toFixed(0); 
 }
 
 function parrlenco(conduct) {
-  return negativetozero(78.2348+(0.4124)*conduct); 
+  return negativetozero(78.2348+(0.4124)*conduct).toFixed(0); 
 }
 
 // parr growth rate model(s)
 function parrgrowal(alkalinity) {
-  return negativetozero(8.1524+(0.6794)*alkalinity); 
+  return negativetozero(8.1524+(0.6794)*alkalinity).toFixed(0); 
 }
 
 function parrgrowco(conduct) {
-  return negativetozero(10.1007+(0.4872)*conduct); 
+  return negativetozero(10.1007+(0.4872)*conduct).toFixed(0); 
 }
 
 // error bar functions
 
 //high
 function parrlenin_high(invert_bio) {
-  return negativetozero((85.0179+2.2681)+(0.7332+0.2326)*invert_bio); 
+  return negativetozero((85.0179+2.2681)+(0.7332+0.2326)*invert_bio).toFixed(0); 
 }
 
 function parrlenco_high(conduct) {
-  return negativetozero((78.2348+5.6265)+(0.4124+0.1806)*conduct); 
+  return negativetozero((78.2348+5.6265)+(0.4124+0.1806)*conduct).toFixed(0); 
 }
 
 function parrgrowal_high(alkalinity) {
-  return negativetozero((8.1524+5.4389)+(0.6794+0.2165)*alkalinity);
+  return negativetozero((8.1524+5.4389)+(0.6794+0.2165)*alkalinity).toFixed(0);
 }
 
 function parrgrowco_high(conduct) {
-  return negativetozero((10.1007+5.0549)+(0.4872+0.1623)*conduct); 
+  return negativetozero((10.1007+5.0549)+(0.4872+0.1623)*conduct).toFixed(0); 
 }
 
 //low
 function parrlenin_low(invert_bio) {
-  return negativetozero((85.0179-2.2681)+(0.7332-0.2326)*invert_bio); 
+  return negativetozero((85.0179-2.2681)+(0.7332-0.2326)*invert_bio).toFixed(0); 
 }
 
 function parrlenco_low(conduct) {
-  return negativetozero((78.2348-5.6265)+(0.4124-0.1806)*conduct); 
+  return negativetozero((78.2348-5.6265)+(0.4124-0.1806)*conduct).toFixed(0); 
 }
 
 function parrgrowal_low(alkalinity) {
-  return negativetozero((8.1524-5.4389)+(0.6794-0.2165)*alkalinity);
+  return negativetozero((8.1524-5.4389)+(0.6794-0.2165)*alkalinity).toFixed(0);
 }
 
 function parrgrowco_low(conduct) {
-  return negativetozero((10.1007-5.0549)+(0.4872-0.1623)*conduct); 
+  return negativetozero((10.1007-5.0549)+(0.4872-0.1623)*conduct).toFixed(0); 
 }
 
 // function that takes input from sliders and creates prediction of each response variable based on above functions
