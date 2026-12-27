@@ -1,5 +1,5 @@
 ---
-title: "`r params$watershed` watershed predictions"
+title: "`r params$watershed` region predictions"
 theme: sandstone
 params:
     watershed: "Gander"
@@ -173,6 +173,19 @@ E_min <- ifelse(8.1*min_fish_length-1450<0, 0, 8.1*min_fish_length-1450)
 
 rivers$Neggs_min <- (rivers$Fm_min*rivers$ria_ha_csu)*E_min/Aredd_min
 
+
+rivers$Nredd_avg[is.nan(rivers$Nredd_avg)] <- NA
+rivers$Nredd_max[is.nan(rivers$Nredd_max)] <- NA
+rivers$Nredd_min[is.nan(rivers$Nredd_min)] <- NA
+
+rivers$Neggs_avg[is.nan(rivers$Neggs_avg)] <- NA
+rivers$Neggs_max[is.nan(rivers$Neggs_max)] <- NA
+rivers$Neggs_min[is.nan(rivers$Neggs_min)] <- NA
+
+rivers$DIS_AV_CMS[is.nan(rivers$DIS_AV_CMS)] <- NA
+rivers$width[is.nan(rivers$width)] <- NA
+rivers$sgr_dk_rav[is.nan(rivers$sgr_dk_rav)] <- NA
+
 ```
 
 
@@ -185,11 +198,11 @@ rivers$Neggs_min <- (rivers$Fm_min*rivers$ria_ha_csu)*E_min/Aredd_min
   # embed.pal <- colorNumeric(c("#e9c602", "#93c54b"), domain =  predictions_reaches$embed)
 top_discharge <- quantile(rivers$DIS_AV_CMS, 0.9, na.rm = T)
 
-discharge.pal <- colorNumeric(c("#dfdce3", "#A600E3", "#57106e"), domain = c(0, top_discharge))
-discharge.col <- discharge.pal(rivers$DIS_AV_CMS)
+discharge.pal <- colorNumeric(palette = "inferno", domain = c(0, top_discharge), na.color = "transparent")
+discharge.col <- discharge.pal(rivers$DIS_AV_CMS[rivers$DIS_AV_CMS<=top_discharge])
 
-discharge.pal90 <- colorNumeric(c("#57106e"), domain = c(top_discharge, max(rivers$DIS_AV_CMS))) 
-discharge.col90 <- discharge.pal90(rivers$DIS_AV_CMS)
+discharge.pal90 <- colorNumeric(c("#FCFFA4"), domain = c(top_discharge, max(rivers$DIS_AV_CMS))) 
+discharge.col90 <- discharge.pal90(rivers$DIS_AV_CMS[rivers$DIS_AV_CMS>=top_discharge])
 
 # colour palette for legend so high numbers at top
 discharge.col.leg <- discharge.pal(seq(0, top_discharge, by = top_discharge/7))
@@ -200,11 +213,11 @@ discharge.pal.leg <- colorNumeric(rev(discharge.col.leg), domain = c(0, top_disc
 # make top 90th percentile one colour
 top_width <- quantile(rivers$width, 0.9, na.rm = T)
 
-width.pal <- colorNumeric(c("#F5DAEA", "#B34D63",  "#C2002A"), domain = c(0, top_width)) # 
-width.col <- width.pal(rivers$width)
+width.pal <- colorNumeric(palette = "inferno", domain = c(0, top_width), na.color = "transparent") # 
+width.col <- width.pal(rivers$width[rivers$width<=top_width])
 
-width.pal90 <- colorNumeric(colorRamp(c("#C2002A")), domain = c(top_width, max(rivers$width))) 
-width.col90 <- width.pal90(rivers$width)
+width.pal90 <- colorNumeric(colorRamp(c("#FCFFA4")), domain = c(top_width, max(rivers$width))) 
+width.col90 <- width.pal90(rivers$width[rivers$width>=top_width])
   
 # colour palette for legend so high numbers at top
 width.col.leg <- width.pal(seq(0, top_width, by = top_width/7))
@@ -218,11 +231,11 @@ width.pal.leg <- colorNumeric(rev(width.col.leg), domain = c(0, top_width))
 # make top 90th percentile one colour
 top_gradient <- quantile(rivers$sgr_dk_rav/10000, 0.9, na.rm = T)
 
-gradient.pal <- colorNumeric(colorRamp(c("#FFFFD9", "#f98e09", "#422300")), domain = c(0, top_gradient)) 
-gradient.col <- gradient.pal(rivers$sgr_dk_rav/10000)
+gradient.pal <- colorNumeric(palette = "inferno", domain = c(0, top_gradient), na.color = "transparent") 
+gradient.col <- gradient.pal(rivers$sgr_dk_rav[rivers$sgr_dk_rav<=top_gradient]/10000)
 
-gradient.pal90 <- colorNumeric(colorRamp(c("#422300")), domain = c(top_gradient, max(rivers$sgr_dk_rav/10000))) 
-gradient.col90 <- gradient.pal90(rivers$sgr_dk_rav/10000)
+gradient.pal90 <- colorNumeric(colorRamp(c("#FCFFA4")), domain = c(top_gradient, max(rivers$sgr_dk_rav/10000))) 
+gradient.col90 <- gradient.pal90(rivers$sgr_dk_rav[rivers$sgr_dk_rav>=top_gradient]/10000)
 
 # colour palette for legend so high numbers at top
 gradient.col.leg <- gradient.pal(seq(0, top_gradient, by = top_gradient/7))
@@ -282,6 +295,8 @@ label_text <- glue("<b><u>Segment data:</u></b> <br/>",
 label_text_barrier <- glue("<b><u>CABD:</u></b> <br/>",
                    "<b>Feature type: </b> {barriers$feature_ty}<br/>") |>
   lapply(htmltools::HTML)  
+
+shared_groups <- c("N redd for average length fish", "N redd for max length fish", "N redd for min length fish")
 ```
 
 ```{r, map}
@@ -293,7 +308,6 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
   # registerPlugin(groupedLayerControlPlugin) |> 
 
   addProviderTiles('Esri.WorldImagery', group = "Satellite") |> # add base map options
-  addProviderTiles('Esri.WorldTopoMap', group = "Topographic") |> # adds base map
   addProviderTiles('Esri.WorldGrayCanvas', group = "White & Grey") |> 
 
       # open map to this screen
@@ -340,7 +354,7 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
   ### D50
       addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = D50.col, weight = rivers$width^(1/3), fillOpacity = 1, opacity = 1, options = pathOptions(pane = "data_D50"), group = "D50", popup = ~label_text) |>
       
-      addLegend(pal = D50.pal.leg, values = seq(0, top_D50, by = top_D50/10), title = "D50 gravel size (mm)", position = 'topright', group = "D50", opacity = 1, labFormat = function(type, cuts, p) {
+      addLegend(pal = D50.pal.leg, values = seq(0, top_D50, by = top_D50/10), title = "D50 gravel size (mm)", position = 'topright', group = "D50", opacity = 1, na.label = "NA", labFormat = function(type, cuts, p) {
       paste0(rev(c(as.character(seq(0, top_D50-top_D50/10, by = top_D50/10)), ifelse(top_D50 >= 200, "≥200", paste0('≥ ', top_D50))))) 
     }) |>  
  
@@ -348,7 +362,7 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
   #### average
       addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~Nredd.pal(rivers$Nredd_avg), weight = rivers$width^(1/3)-0.05, fillOpacity = 1, opacity = 1, options = pathOptions(pane = "data_Nredd"), group = "N redd for average length fish", popup = ~label_text) |> 
   
-      addLegend(pal = Nredd.pal.leg, values = seq(0, top_Nredd, by = top_Nredd/7), title = "Number of redds that can be built in a reach", position = 'topright', opacity = 1, labFormat = function(type, cuts, p) {
+      addLegend(pal = Nredd.pal.leg, values = seq(0, top_Nredd, by = top_Nredd/7), title = "Number of redds that can be built in a reach", position = 'topright', opacity = 1, na.label = "NA", labFormat = function(type, cuts, p) {
       paste0(rev(c(as.character(round(seq(0, top_Nredd-top_Nredd/7, by = top_Nredd/7), 3)), paste0('≥ ', round(top_Nredd, 1)))))
         }, className = "info legend shared-legend") |>
             
@@ -368,9 +382,11 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
       ### discharge
       addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~discharge.pal(rivers$DIS_AV_CMS), weight = rivers$width^(1/3)-0.05, fillOpacity = 1, opacity = 1, options = pathOptions(pane = "data_disch"), group = "Discharge", popup = ~label_text) |>
        
-      addLegend(pal = discharge.pal.leg, values = seq(0, top_discharge, by = top_discharge/7), title = "Stream discharge (m<sup>3</sup>/s)", position = 'topright', group = "Discharge", opacity = 1, labFormat = function(type, cuts, p) {
-      paste0(rev(c(as.character(round(seq(0, top_discharge-top_discharge/7, by = top_discharge/7), 1)), paste0('≥ ', round(top_discharge, 1)))))
-        }) |>
+      addLegend(pal = discharge.pal.leg, values = c(0, top_discharge, NA), title = "Stream discharge (m<sup>3</sup>/s)", position = 'topright', group = "Discharge", opacity = 1, na.label = "NA", bins = 10, labFormat = function(type, cuts, p) {
+    labs <- as.character(round(cuts, 4))
+    labs[length(labs)] <- paste0("≥ ", labs[length(labs)] )
+    return(rev(labs))
+  }) |>
    
        addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~discharge.pal90(rivers$DIS_AV_CMS), weight = rivers$width^(1/3)-0.05, fillOpacity = 1, opacity = 1, options = pathOptions(pane = "data_disch90"), group = "Discharge", popup = ~label_text)  |># add in values above top quantile
   
@@ -378,9 +394,11 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
       ### width
       addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~width.pal(rivers$width), weight = rivers$width^(1/3)-0.1, fillOpacity = 1, opacity = 1, options = pathOptions(pane = "data_width"), group = "Width", popup = ~label_text) |>
 
-      addLegend(pal = width.pal.leg, values = seq(0, top_width, by = top_width/7), title = "Stream width (m)", position = 'topright', group = "Width", opacity = 1, labFormat = function(type, cuts, p) {
-      paste0(rev(c(as.character(round(seq(0, top_width-top_width/7, by = top_width/7),1)), paste0('≥ ', round(top_width, 1)))))
-        }) |> 
+      addLegend(pal = width.pal.leg, values = c(0, top_width, NA), title = "Stream width (m)", position = 'topright', group = "Width", opacity = 1, na.label = "NA", bins = 7, labFormat = function(type, cuts, p) {
+    labs <- as.character(round(cuts, 2))
+    labs[length(labs)] <- paste0("≥ ", labs[length(labs)] )
+    return(rev(labs))
+  }) |> 
       
       addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~width.pal90(rivers$width), weight = rivers$width^(1/3)-0.1, fillOpacity = 1, opacity = 1, options = pathOptions(pane = "data_width90"), group = "Width", popup = ~label_text)  |># add in values above top quantile
 
@@ -388,17 +406,19 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
       ### gradient
       addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~gradient.pal(rivers$sgr_dk_rav/10000), weight = rivers$width^(1/3)-0.15,  opacity = 1, options = pathOptions(pane = "data_grad"), group = "Gradient", popup = ~label_text) |>
       
-      addLegend(pal = gradient.pal.leg, values = seq(0, top_gradient, by = top_gradient/7), title = "Stream gradient (mm/m)", position = 'topright', group = "Gradient", opacity = 1, labFormat = function(type, cuts, p) {
-      paste0(rev(c(as.character(round(seq(0, (top_gradient*1000)-(top_gradient*1000)/7, by = (top_gradient*1000)/7), 1)), paste0('≥ ', round(top_gradient*1000, 1)))))
-        }) |> 
+      addLegend(pal = gradient.pal.leg, values = c(0, top_gradient, NA), title = "Stream gradient (mm/m)", position = 'topright', group = "Gradient", opacity = 1, na.label = "NA", bins = 7, labFormat = function(type, cuts, p) {
+    labs <- as.character(round(cuts*1000, 3))
+    labs[length(labs)] <- paste0("≥ ", labs[length(labs)] )
+    return(rev(labs))
+  }) |> 
       
   addPolylines(data = smooth(rivers, method = "ksmooth", smoothness = 0.5), color = ~gradient.pal90(rivers$sgr_dk_rav/10000), weight = rivers$width^(1/3)-0.15, opacity = 1, options = pathOptions(pane = "data_grad90"), group = "Gradient", popup = ~label_text)  |># add in values above top quantile
   
       # ability to choose which layers to see
   addGroupedLayersControl(
-    baseGroups = c("Satellite", "Topographic", "White & Grey"),
+    baseGroups = c("Satellite", "White & Grey"),
     overlayGroups = list(
-      "Predictions" = c("D50", "N redd for average length fish", "N redd for max length fish", "N redd for min length fish"),
+      "Predictions" = c("D50", shared_groups),
       "HydroSHEDs data" = c("Discharge", "Width", "Gradient"),
       "Barriers" = c("CABD barriers and areas past")
     ),
@@ -415,7 +435,7 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
     )
   ) |> 
   
-  hideGroup(c("CABD barriers and areas past", "Discharge", "Gradient", "Width", "Nredd_avg", "Nredd_max", "Nredd_min")) |> 
+  hideGroup(c("CABD barriers and areas past", "Discharge", "Gradient", "Width", shared_groups, "D50")) |> 
   
   addScaleBar(position = "bottomleft") |> 
   
@@ -452,7 +472,108 @@ map <- leaflet(width = "100vw", height = "75vh", options = leafletOptions(zoomSn
         }
       });
     }
-  ")
+  ") |> 
+  # can unselect hydrosheds data
+ onRender("
+    function(el, x) {
+      var map = this;
+
+      // Record state BEFORE the browser processes the click
+      el.addEventListener('pointerdown', function(e) {
+        var label = e.target.closest('label');
+        var input = label ? label.querySelector('input[type=\"radio\"]') :
+                    (e.target.matches('input[type=\"radio\"]') ? e.target : null);
+        if (input) {
+          input.dataset.wasChecked = input.checked ? 'true' : 'false';
+        }
+      }, true);
+
+      el.addEventListener('click', function(e) {
+        var label = e.target.closest('label');
+        var input = label ? label.querySelector('input[type=\"radio\"]') :
+                    (e.target.matches('input[type=\"radio\"]') ? e.target : null);
+
+        if (!input) return;
+
+        var labelText = (label ? label.textContent : input.parentElement.textContent).trim();
+
+        // CASE 1: Radio was ALREADY checked -> turn it OFF
+        if (input.dataset.wasChecked === 'true') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          input.checked = false;
+          input.dataset.wasChecked = 'false';
+
+          // Remove layers in this group via R Leaflet's LayerManager so references stay intact
+          if (map.layerManager && typeof map.layerManager.getLayerGroup === 'function') {
+            var grp = map.layerManager.getLayerGroup(labelText);
+            if (grp && map.hasLayer(grp)) {
+              map.removeLayer(grp);
+            }
+          } else {
+            map.eachLayer(function(layer) {
+              if (layer.options && layer.options.group === labelText) {
+                map.removeLayer(layer);
+              }
+            });
+          }
+
+          // Remove the legend tied to this group
+          map.fire('overlayremove', { name: labelText });
+          return;
+        }
+
+        // CASE 2: Radio was UNCHECKED -> let the default click check it, then ensure layer & legend re-add
+        setTimeout(function() {
+          if (input.checked) {
+            if (map.layerManager && typeof map.layerManager.getLayerGroup === 'function') {
+              var grp = map.layerManager.getLayerGroup(labelText);
+              if (grp && !map.hasLayer(grp)) {
+                map.addLayer(grp);
+              }
+            }
+            map.fire('overlayadd', { name: labelText });
+          }
+        }, 0);
+      }, true);
+    }
+  ") |>
+  #get Nredd legend to turn off when none of the layers are selected
+  onRender(
+    sprintf(
+      "
+      function(el, x) {
+        var map = this;
+        var watched = %s;
+        var active = new Set();
+
+        function syncLegend() {
+          var elLegend = el.querySelector('.shared-legend');
+          if (!elLegend) return;
+          elLegend.style.display = active.size > 0 ? '' : 'none';
+        }
+
+        map.on('overlayadd', function(e) {
+          if (watched.indexOf(e.name) !== -1) {
+            active.add(e.name);
+            syncLegend();
+          }
+        });
+
+        map.on('overlayremove', function(e) {
+          if (watched.indexOf(e.name) !== -1) {
+            active.delete(e.name);
+            syncLegend();
+          }
+        });
+
+        syncLegend();
+      }
+      ",
+      jsonlite::toJSON(shared_groups, auto_unbox = FALSE)
+    )
+  )
   
 
 map

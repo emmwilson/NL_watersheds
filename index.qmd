@@ -18,13 +18,13 @@ date-format: "DD/MM/YY"
 Project description paragraph..... 
 
 
-Use the map to explore predictions for watersheds across Newfoundland. You can also use the top navigation bar to explore predictions under the Watersheds tab, and to investigate the relationships between input variable and predicted values on our Sliders page. 
+Use the map to explore predictions for regions across Newfoundland. You can also use the top navigation bar to explore predictions under the Regional Predictions tab, and to investigate the relationships between input variable and predicted values on our Sliders page. 
 
 
 Affiliated manuscripts:  
 Authors:  
 Affiliations:  
-Funding: Department of Fisheries and Oceans Canada, Foundation for the Conservation of Atlantic Salmon, Canadian Foundation for Innovation, NSERC
+Funding: Department of Fisheries and Oceans Canada, Foundation for the Conservation of Atlantic Salmon, Canada Foundation for Innovation, NSERC
 App development: Emmerson Wilson
 :::
 
@@ -84,6 +84,9 @@ watersheds <- vect("data/spatial data/NL_subsubbasins.shp") |>
     project("EPSG:4326 - WGS 84") |> 
     tidyterra::mutate(html = paste0("map_", gsub(" ", "%20", watershed), ".html"))
 
+watersheds$html[13] <- "Exploits_map.html"
+watersheds$html[14] <- "Exploits_map.html"
+
   # import arrow
 arrow <- "https://cdn.pixabay.com/photo/2013/07/12/17/54/arrow-152596_960_720.png"
 ```
@@ -103,6 +106,9 @@ watersheds$color_id <- as.factor(colors)
 
 pal <- colorFactor(palette = c("#32B1DB","#007BBD"), domain = watersheds$color_id)
 
+col_id <- pal(watersheds$color_id)
+col_id[13] <- "#9B7FD4"
+col_id[14] <- "#9B7FD4"
 ```
   
 
@@ -135,8 +141,8 @@ NL_map <- leaflet(height = "85vh", width = "54vw", options = leafletOptions(zoom
       
       # add polygons and lines
       ## exploits drainage area
-      addPolygons(data = watersheds, color = ~pal(color_id), weight = 1, fillColor = ~pal(color_id), opacity = 0.7, fillOpacity = 0.3, options = pathOptions(pane = "drainage"), popup = ~label_text, highlightOptions = highlightOptions(
-                color =  ~pal(color_id), weight = 1.5, fillOpacity = 0.5,
+      addPolygons(data = watersheds, color = col_id, weight = 1, fillColor = col_id, opacity = 0.7, fillOpacity = 0.3, options = pathOptions(pane = "drainage"), popup = ~label_text, highlightOptions = highlightOptions(
+                color =  col_id, weight = 1.5, fillOpacity = 0.5,
                 bringToFront = TRUE, sendToBack = TRUE))  |>
   
   addScaleBar(position = "bottomleft") |> 
